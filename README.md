@@ -4,16 +4,18 @@ Marketplace afiliasi multi-seller untuk produk pilihan Shopee & Tokopedia. Dibua
 
 ## Fitur marketplace
 
-- Homepage modern dengan pencarian, kategori populer, statistik, dan toko unggulan.
+- Homepage editorial bernuansa hangat dengan hero fotografi, kategori, toko unggulan, proses kurasi, dan panduan belanja.
 - Katalog produk dengan filter marketplace/kategori serta pengurutan harga.
 - Halaman detail produk, informasi toko, bukti permintaan, dan produk terkait.
 - Direktori toko dan halaman toko per seller.
+- Halaman panduan belanja.
 - Keranjang belanja persisten di browser menggunakan localStorage.
 - Checkout per produk melalui tautan afiliasi Shopee/Tokopedia.
 - API produk same-origin untuk mengisi keranjang.
 - Admin CRUD produk dan informasi toko, statistik klik, ekspor CSV, CSRF, dan rate limit login.
 - Email afiliasi `ekajuniartha7@gmail.com` pada footer dan halaman disclosure.
 - Security header, CSP nonce, HSTS production, health check, dan graceful shutdown.
+- Font Fraunces dan Instrument Sans di-host sendiri agar tampilan konsisten tanpa dependensi eksternal.
 - Docker image non-root, read-only container, serta volume penyimpanan persisten.
 
 ## Menjalankan lokal
@@ -125,8 +127,10 @@ Tes mencakup katalog, pencarian, XSS escaping, email afiliasi, CSP, direktori/ha
 ```text
 .
 ├── data/products.json       # Data awal produk dan toko
-├── public/style.css         # Stylesheet marketplace
-├── public/app.js            # Logika keranjang client-side
+├── public/style.css         # Stylesheet editorial marketplace
+├── public/app.js            # Logika keranjang dan menu mobile
+├── public/fonts/            # Font self-hosted
+├── public/img/              # Aset hero dan editorial
 ├── test/smoke.js            # Smoke test
 ├── server.js                # Aplikasi Express
 ├── Dockerfile               # Image production non-root

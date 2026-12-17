@@ -111,22 +111,22 @@ const clicks = () => {
 // ---------- components ----------
 const layout = ({ title, desc, body, path: p = '/', jsonld, admin, nonce = '' }) => `<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f4ecdc">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc || '')}">
 ${admin ? '<meta name="robots" content="noindex,nofollow">' : `<link rel="canonical" href="${esc(BASE + p)}">`}
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc || '')}"><meta property="og:type" content="website"><meta property="og:url" content="${esc(BASE + p)}">
 <link rel="stylesheet" href="/style.css">${jsonld ? `<script type="application/ld+json" nonce="${esc(nonce)}">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}
-</head><body>
+</head><body class="grain">
 <a class="skip-link" href="#main-content">Lewati ke konten</a>
 <header class="site-header"><div class="header-inner">
-<a class="brand" href="/"><span class="brand-mark">R</span><span>${esc(SITE)}</span></a>
-<form class="header-search" method="get" action="/"><input name="q" placeholder="Cari produk, kategori, atau toko" aria-label="Cari produk"><button type="submit" aria-label="Cari">🔍</button></form>
-<nav class="main-nav" aria-label="Navigasi utama"><a href="/">Katalog</a><a href="/toko">Toko</a><a href="/tentang">Tentang</a><a class="cart-nav" href="/keranjang" aria-label="Buka keranjang">🛒 <span id="cart-count">0</span></a></nav>
+<a class="brand" href="/" aria-label="${esc(SITE)} — beranda"><span class="brand-name">RacikCuan</span><span class="brand-sub">Market</span></a>
+<nav class="main-nav" id="main-nav" aria-label="Navigasi utama"><a href="/">Katalog</a><a href="/toko">Toko</a><a href="/panduan">Panduan</a><a href="/tentang">Tentang</a><a class="cart-nav" href="/keranjang" aria-label="Buka keranjang"><span aria-hidden="true">🛒</span> Keranjang <span id="cart-count">0</span></a></nav>
+<button class="menu-toggle" type="button" aria-label="Buka menu" aria-controls="main-nav" aria-expanded="false">☰</button>
 </div></header>
 <main id="main-content">${body}</main>
 <footer class="site-footer"><div class="footer-inner">
-<div><a class="brand footer-brand" href="/"><span class="brand-mark">R</span><span>${esc(SITE)}</span></a><p>Marketplace pilihan untuk menemukan produk menarik dari Shopee dan Tokopedia.</p></div>
-<div><h3>Jelajahi</h3><a href="/">Katalog produk</a><a href="/toko">Daftar toko</a><a href="/keranjang">Keranjang</a></div>
+<div><a class="brand footer-brand" href="/"><span class="brand-name">RacikCuan</span><span class="brand-sub">Market</span></a><p>Marketplace pilihan untuk menemukan produk menarik dari Shopee dan Tokopedia—dikurasi dengan hati, dibandingkan dengan jujur.</p></div>
+<div><h3>Jelajahi</h3><a href="/">Katalog produk</a><a href="/toko">Daftar toko</a><a href="/panduan">Panduan belanja</a><a href="/keranjang">Keranjang</a></div>
 <div><h3>Informasi</h3><a href="/tentang">Tentang &amp; disclosure</a>${affiliateContact}</div>
 </div><p class="footer-bottom">© ${new Date().getFullYear()} ${esc(SITE)}. Harga dan stok dapat berubah sesuai marketplace.</p></footer>
 <script src="/app.js" defer></script>
@@ -198,16 +198,21 @@ app.get('/', (req, res) => {
   else items.sort((a, b) => a.rank - b.rank);
 
   const filterText = [q ? `“${q}”` : '', cat, toko ? stores.find((s) => s.slug === toko)?.name : ''].filter(Boolean).join(' · ');
-  const body = `<section class="hero"><div class="hero-copy"><span class="eyebrow">Marketplace pilihan</span><h1>Temukan produk <span>worth it</span> untuk keseharian Anda.</h1><p>Kurasi produk dari berbagai toko dan marketplace. Simpan ke keranjang, lalu lanjutkan belanja di Shopee atau Tokopedia.</p>
-<form class="hero-search" method="get" action="/"><input name="q" value="${esc(q)}" placeholder="Cari lipstik, hijab, gadget, atau perlengkapan rumah" aria-label="Cari produk"><button class="btn" type="submit">Cari produk</button></form>
-<div class="hero-stats"><div><b>${all.length}</b><span>Produk pilihan</span></div><div><b>${stores.length}</b><span>Toko kurasi</span></div><div><b>2</b><span>Marketplace</span></div></div></div><div class="hero-art" aria-hidden="true"><span>🛍️</span><span>💄</span><span>👟</span><span>📱</span></div></section>
-<section class="category-section"><div class="section-heading"><h2>Kategori populer</h2><span>Pilih sesuai kebutuhan</span></div><div class="category-chips"><a class="chip ${!cat ? 'active' : ''}" href="/">Semua</a>${cats.map((c) => `<a class="chip ${cat === c ? 'active' : ''}" href="/?cat=${encodeURIComponent(c)}">${categoryIcon({ category: c })} ${esc(c)}</a>`).join('')}</div></section>
-${!q && !cat && !toko && !plat ? `<section class="stores-section"><div class="section-heading"><div><h2>Toko pilihan</h2><span>Beragam toko, satu tempat.</span></div><a class="text-link" href="/toko">Lihat semua toko →</a></div><div class="store-grid">${stores.slice(0, 4).map(storeCard).join('')}</div></section>` : ''}
-<section class="catalog-section"><div class="section-heading"><div><h2>${filterText ? 'Hasil pencarian' : 'Produk pilihan'}</h2><span>${items.length} produk ditemati${filterText ? ` untuk ${esc(filterText)}` : ''}</span></div></div>
+  const isFiltered = Boolean(q || cat || toko || plat);
+  const hero = isFiltered
+    ? `<section class="page-hero compact"><span class="eyebrow">Katalog RacikCuan</span><h1>${filterText ? `Pilihan untuk ${esc(filterText)}` : 'Temukan produk yang Anda cari.'}</h1><p>Bandingkan harga, kenali tokonya, dan simpan produk pilihan ke keranjang.</p></section>`
+    : `<section class="hero"><div class="hero-copy"><p class="hero-kicker"><span aria-hidden="true"></span>Harga Shopee &amp; Tokopedia diperbarui setiap pagi</p><h1>Belanja rapi dimulai dari <em>produk yang tepat.</em></h1><p>RacikCuan membandingkan produk pilihan dari berbagai toko—lalu menyajikan harga, informasi toko, dan panduan jujur agar Anda mudah memilih.</p><div class="hero-actions"><a class="btn btn-primary" href="#produk">Bandingkan produk <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="/panduan">Baca panduan</a></div></div><div class="hero-visual"><div class="hero-image-frame"><img src="/img/hero-market.jpg" alt="Koleksi produk fashion, kecantikan, gadget, dan rumah dalam satu meja" width="1200" height="900"></div><dl class="hero-stats"><div><dt>Produk pilihan</dt><dd>${all.length}</dd></div><div><dt>Toko kurasi</dt><dd>${stores.length}</dd></div><div><dt>Marketplace</dt><dd>2</dd></div></dl></div></section>
+<section class="zone-grid"><article class="zone-card"><span class="zone-number">01</span><h2>Zona produk</h2><p>Fashion, kecantikan, gadget, hingga perlengkapan rumah. Setiap produk ditampilkan dengan harga acuan dan tautan langsung ke marketplace.</p><a class="text-link" href="#produk">Jelajahi produk →</a></article><article class="zone-card"><span class="zone-number">02</span><h2>Zona toko</h2><p>Kenali toko di balik setiap pilihan. Telusuri kolepsi per toko dan bandingkan produk dari kategori yang sama.</p><a class="text-link" href="/toko">Lihat semua toko →</a></article></section>`;
+  const storeSection = !isFiltered && stores.length ? `<section class="stores-section"><div class="section-heading"><div><h2>Toko pilihan</h2><span>Beragam toko, satu tempat.</span></div><a class="text-link" href="/toko">Lihat semua toko →</a></div><div class="store-grid">${stores.slice(0, 4).map(storeCard).join('')}</div></section>` : '';
+  const catalog = `<section class="catalog-section" id="produk"><div class="section-heading"><div><h2>${isFiltered ? 'Hasil pencarian' : 'Pilihan redaksi'}</h2><span>${items.length} produk ditemukan${filterText ? ` untuk ${esc(filterText)}` : '—diuji, dibandingkan, dan dipilih untuk Anda.'}</span></div></div>
 <form class="filters" method="get" action="/">${q ? `<input type="hidden" name="q" value="${esc(q)}">` : ''}${cat ? `<input type="hidden" name="cat" value="${esc(cat)}">` : ''}${toko ? `<input type="hidden" name="toko" value="${esc(toko)}">` : ''}
 <select name="platform" aria-label="Platform">${opt('', 'Semua marketplace', plat)}${opt('shopee', 'Shopee', plat)}${opt('tokopedia', 'Tokopedia', plat)}</select>
 <select name="sort" aria-label="Urutkan">${opt('rekomendasi', 'Rekomendasi', sort)}${opt('termurah', 'Harga terendah', sort)}${opt('termahal', 'Harga tertinggi', sort)}</select><button class="btn btn-dark" type="submit">Terapkan</button></form>
 ${items.length ? `<div class="product-grid">${items.map(card).join('')}</div>` : '<div class="empty-state"><span>🔎</span><h3>Produk tidak ditemukan</h3><p>Coba kata kunci atau kategori lain.</p><a class="btn" href="/">Kembali ke katalog</a></div>'}</section>`;
+  const extras = !isFiltered ? `<section class="process-section" id="cara-kami"><div class="section-heading"><div><span class="eyebrow">Cara kami memilih</span><h2>Sedikit lebih teliti, jauh lebih tenang.</h2></div><p>Kami menyeleksi produk dan toko agar Anda tidak perlu membandingkan semuanya sendirian.</p></div><div class="process-grid"><article><span>01</span><h3>Toko terkurasi</h3><p>Kami mengelompokkan produk berdasarkan toko dan kategori agar koleksi mudah ditelusuri.</p></article><article><span>02</span><h3>Harga dibandingkan</h3><p>Harga acuan dari Shopee dan Tokopedia ditampilkan apa adanya, termasuk status estimasi.</p></article><article><span>03</span><h3>Informasi jujur</h3><p>Bukti permintaan, batasan harga, dan disclosure afiliasi dijelaskan tanpa menyembunyikan detail.</p></article></div></section>
+<section class="editorial-feature"><img src="/img/editorial-market.jpg" alt="Paket produk pilihan dan ponsel di atas kursi rotan" width="1200" height="900" loading="lazy"><div><span class="eyebrow">Catatan RacikCuan</span><h2>Belanja bukan sekadar mencari harga termurah.</h2><p>Produk yang tepat adalah produk yang sesuai kebutuhan, datang dari toko yang jelas, dan memiliki informasi yang bisa dipercaya. Itulah yang kami coba bawa ke setiap halaman.</p><a class="btn btn-outline" href="/tentang">Kenali RacikCuan →</a></div></section>
+<section class="guide-preview"><div class="section-heading"><div><span class="eyebrow">Panduan belanja</span><h2>Sebelum klik beli, baca dulu.</h2></div><a class="text-link" href="/panduan">Semua panduan →</a></div><div class="guide-grid"><a href="/panduan#memilih-toko"><span>01</span><h3>Memilih toko yang tepercaya</h3><p>Periksa reputasi, kelengkapan informasi, dan jejak penjual.</p></a><a href="/panduan#membandingkan-harga"><span>02</span><h3>Membandingkan harga dengan benar</h3><p>Hitung ongkir, voucher, dan variasi ukuran sebelum memutuskan.</p></a><a href="/panduan#belanja-aman"><span>03</span><h3>Belanja marketplace dengan aman</h3><p>Gunakan pembayaran internal dan simpan bukti transaksi.</p></a></div></section>` : '';
+  const body = `${hero}<section class="category-section"><div class="section-heading"><h2>Kategori</h2><span>Pilih sesuai kebutuhan</span></div><div class="category-chips"><a class="chip ${!cat ? 'active' : ''}" href="/">Semua</a>${cats.map((c) => `<a class="chip ${cat === c ? 'active' : ''}" href="/?cat=${encodeURIComponent(c)}">${categoryIcon({ category: c })} ${esc(c)}</a>`).join('')}</div></section>${storeSection}${catalog}${extras}`;
   res.send(layout({ title: `${SITE} — Marketplace pilihan Shopee & Tokopedia`, desc: 'Temukan produk pilihan dari berbagai toko di Shopee dan Tokopedia.', body, path: '/' }));
 });
 
@@ -290,6 +295,14 @@ app.get('/go/:id', (req, res) => {
   res.set('Cache-Control', 'no-store').redirect(302, dest);
 });
 
+app.get('/panduan', (req, res) => res.send(layout({
+  title: `Panduan belanja — ${SITE}`, path: '/panduan', desc: 'Panduan memilih toko, membandingkan harga, dan belanja marketplace dengan aman.',
+  body: `<section class="page-hero"><span class="eyebrow">Panduan RacikCuan</span><h1>Belanja lebih tenang, langkah demi langkah.</h1><p>Catatan singkat sebelum memilih produk, membandingkan harga, dan menyelesaikan pembelian di marketplace.</p></section>
+<div class="guide-list"><article id="memilih-toko"><span class="guide-index">01</span><div><h2>Memilih toko yang tepercaya</h2><p>Mulai dari reputasi toko, rating penjual, kelengkapan alamat, dan konsistensi ulasan. Jangan hanya melihat harga terendah—pastikan produk yang ditawarkan sesuai deskripsi dan variasi yang Anda pilih.</p><ul><li>Periksa usia akun dan respons penjual.</li><li>Baca ulasan yang menyebut pengiriman dan kualitas barang.</li><li>Waspadai harga yang terlalu jauh di bawah pasaran.</li></ul></div></article>
+<article id="membandingkan-harga"><span class="guide-index">02</span><div><h2>Membandingkan harga dengan benar</h2><p>Harga yang terlihat belum tentu harga akhir. Masukkan ongkir, voucher, cashback, dan perbedaan ukuran atau isi paket. Bandingkan total biaya untuk produk yang benar-benar setara.</p><ul><li>Periksa berat dan tujuan pengiriman.</li><li>Pastikan voucher dapat digunakan di toko tersebut.</li><li>Bandingkan harga per satuan, bukan hanya harga kemasan.</li></ul></div></article>
+<article id="belanja-aman"><span class="guide-index">03</span><div><h2>Belanja marketplace dengan aman</h2><p>Gunakan metode pembayaran resmi marketplace, lakukan komunikasi di dalam aplikasi, dan simpan bukti transaksi. Hindari transfer langsung atau memberikan kode OTP kepada siapa pun.</p><ul><li>Periksa kembali alamat dan variasi produk.</li><li>Simpan tangkapan layar pesanan dan pembayaran.</li><li>Ajukan komplain atau pengembalian melalui marketplace.</li></ul></div></article></div>`,
+})));
+
 app.get('/tentang', (req, res) => res.send(layout({
   title: `Tentang & disclosure — ${SITE}`, path: '/tentang', desc: 'Cara kerja marketplace dan disclosure afiliasi.',
   body: `<section class="page-hero"><span class="eyebrow">Tentang kami</span><h1>Belanja pilihan, dengan informasi yang jelas.</h1><p>${esc(SITE)} mengkurasi produk dari berbagai toko dan marketplace berdasarkan harga, kategori, dan bukti permintaan.</p></section>
@@ -302,7 +315,7 @@ app.get('/tentang', (req, res) => res.send(layout({
 app.get('/robots.txt', (_, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /go/\nDisallow: /keranjang\nDisallow: /api/\nSitemap: ${BASE}/sitemap.xml\n`));
 app.get('/sitemap.xml', (_, res) => {
   const list = load().filter((p) => p.active);
-  const urls = ['/', '/toko', '/tentang', ...storesFrom(list).map((s) => `/toko/${s.slug}`), ...list.map((p) => `/p/${p.slug}`)];
+  const urls = ['/', '/toko', '/panduan', '/tentang', ...storesFrom(list).map((s) => `/toko/${s.slug}`), ...list.map((p) => `/p/${p.slug}`)];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${esc(BASE + u)}</loc></url>`).join('')}</urlset>`);
 });
 
