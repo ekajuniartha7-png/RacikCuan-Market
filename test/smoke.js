@@ -1,0 +1,47 @@
+'use strict';
+const assert = require('assert');
+const os = require('os'), fs = require('fs'), path = require('path');
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'dam-'));
+process.env.ADMIN_USER = 'admin'; process.env.ADMIN_PASS = 'test-password-123'; process.env.BASE_URL = 'https://market.example';
+const app = require('../server.js');
+const http = require('http');
+const srv = http.createServer(app).listen(0, async () => {
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const get = (p, o = {}) => fetch(base + p, { redirect: 'manual', ...o });
+  const basic = { Authorization: 'Basic ' + Buffer.from('admin:test-password-123').toString('base64') };
+  try {
+    let r = await get('/healthz'); assert.equal(r.status, 200); assert.equal((await r.json()).ok, true, 'health check ok');
+    r = await get('/'); assert.equal(r.status, 200); let h = await r.text();
+    assert(h.includes('Maybelline') && h.includes('Shopee'), 'home lists products');
+    assert(!h.includes('style="'), 'no inline styles blocked by CSP');
+    assert.equal(r.headers.get('x-frame-options'), 'DENY');
+    assert(r.headers.get('content-security-policy').includes("script-src 'self' 'nonce-"), 'CSP nonce enabled');
+    r = await get('/?q=scarlett&platform=tokopedia'); h = await r.text(); assert(h.includes('Scarlett') && !h.includes('Maybelline'));
+    r = await get('/?q=%3Cscript%3E'); h = await r.text(); assert(!h.includes('<script>alert'), 'xss escaped');
+    assert(h.includes('mailto:ekajuniartha7@gmail.com'), 'affiliate email shown in footer');
+    r = await get('/tentang'); h = await r.text(); assert(h.includes('Kontak afiliasi') && h.includes('ekajuniartha7@gmail.com'), 'affiliate email on about page');
+    r = await get('/p/maybelline-superstay-matte-ink-liquid-lipstick'); h = await r.text(); assert.equal(r.status, 200);
+    const csp = r.headers.get('content-security-policy');
+    const nonce = /'nonce-([^']+)'/.exec(csp)[1];
+    assert(h.includes(`type="application/ld+json" nonce="${nonce}"`), 'JSON-LD uses CSP nonce');
+    r = await get('/p/does-not-exist'); assert.equal(r.status, 404);
+    r = await get('/go/2'); assert.equal(r.status, 302); assert(r.headers.get('location').startsWith('https://shopee.co.id/'), 'fallback search url');
+    r = await get('/admin'); assert.equal(r.status, 401);
+    r = await get('/admin', { headers: basic }); assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
+    const page = await r.text(); const csrf = /name="_csrf" value="([a-f0-9]+)"/.exec(await (await get('/admin/new', { headers: basic })).text())[1];
+    const post = (body) => get('/admin/save', { method: 'POST', headers: { ...basic, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+    const base_ = { _csrf: csrf, name: 'Tes', category: 'Uji', platform: 'shopee', price: '1000', search_url: 'https://shopee.co.id/search?keyword=x', active: '1' };
+    r = await post({ ...base_, _csrf: 'salah' }); assert.equal(r.status, 403);
+    r = await post({ ...base_, affiliate_url: 'https://evil.example/x' }); assert.equal(r.status, 400, 'blocks open redirect');
+    r = await post({ ...base_, affiliate_url: 'https://shopee.co.id.evil.com/x' }); assert.equal(r.status, 400, 'blocks lookalike host');
+    r = await post({ ...base_, affiliate_url: 'https://shope.ee/abc123' }); assert.equal(r.status, 302);
+    const list = JSON.parse(fs.readFileSync(path.join(process.env.DATA_DIR, 'products.json')));
+    const np = list.find((p) => p.name === 'Tes'); assert(np);
+    r = await get('/go/' + np.id); assert.equal(r.headers.get('location'), 'https://shope.ee/abc123');
+    await new Promise((s) => setTimeout(s, 100));
+    assert(fs.readFileSync(path.join(process.env.DATA_DIR, 'clicks.jsonl'), 'utf8').includes('"aff":true'), 'click logged');
+    r = await get('/sitemap.xml'); assert((await r.text()).includes('market.example/p/'));
+    r = await get('/robots.txt'); assert((await r.text()).includes('Disallow: /admin'));
+    console.log('SEMUA TES LULUS');
+  } catch (e) { console.error('GAGAL:', e); process.exitCode = 1; } finally { srv.close(); }
+});
