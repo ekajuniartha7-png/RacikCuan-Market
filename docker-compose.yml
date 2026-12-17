@@ -32,4 +32,4 @@ services:
 
 volumes:
   market-data:
-    name: deeparena-market-data
+    name: racikcuan-market-data

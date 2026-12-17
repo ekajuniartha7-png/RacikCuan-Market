@@ -13,6 +13,7 @@ const srv = http.createServer(app).listen(0, async () => {
     let r = await get('/healthz'); assert.equal(r.status, 200); assert.equal((await r.json()).ok, true, 'health check ok');
     r = await get('/'); assert.equal(r.status, 200); let h = await r.text();
     assert(h.includes('Maybelline') && h.includes('Shopee'), 'home lists products');
+    assert(h.includes('Fashion Street') && h.includes('data-add-id="2"'), 'marketplace stores and cart buttons shown');
     assert(!h.includes('style="'), 'no inline styles blocked by CSP');
     assert.equal(r.headers.get('x-frame-options'), 'DENY');
     assert(r.headers.get('content-security-policy').includes("script-src 'self' 'nonce-"), 'CSP nonce enabled');
@@ -20,7 +21,13 @@ const srv = http.createServer(app).listen(0, async () => {
     r = await get('/?q=%3Cscript%3E'); h = await r.text(); assert(!h.includes('<script>alert'), 'xss escaped');
     assert(h.includes('mailto:ekajuniartha7@gmail.com'), 'affiliate email shown in footer');
     r = await get('/tentang'); h = await r.text(); assert(h.includes('Kontak afiliasi') && h.includes('ekajuniartha7@gmail.com'), 'affiliate email on about page');
-    r = await get('/p/maybelline-superstay-matte-ink-liquid-lipstick'); h = await r.text(); assert.equal(r.status, 200);
+    r = await get('/toko'); h = await r.text(); assert.equal(r.status, 200); assert(h.includes('Fashion Street') && h.includes('Beauty Pilihan'), 'store directory works');
+    r = await get('/toko/fashion-street'); h = await r.text(); assert.equal(r.status, 200); assert(h.includes('Bringhtwear'), 'store page lists products');
+    r = await get('/toko/does-not-exist'); assert.equal(r.status, 404);
+    r = await get('/api/products'); const api = await r.json(); assert.equal(r.status, 200); assert(api.products.length >= 30 && api.products[0].store, 'product API includes stores');
+    r = await get('/keranjang'); h = await r.text(); assert.equal(r.status, 200); assert(h.includes('cart-items') && h.includes('/app.js'), 'cart page and client script loaded');
+    r = await get('/app.js'); assert.equal(r.status, 200); assert((await r.text()).includes('racikcuan-cart-v1'), 'cart client script served');
+    r = await get('/p/maybelline-superstay-matte-ink-liquid-lipstick'); h = await r.text(); assert.equal(r.status, 200); assert(h.includes('Tambah ke keranjang'), 'product page has cart action');
     const csp = r.headers.get('content-security-policy');
     const nonce = /'nonce-([^']+)'/.exec(csp)[1];
     assert(h.includes(`type="application/ld+json" nonce="${nonce}"`), 'JSON-LD uses CSP nonce');
@@ -28,7 +35,9 @@ const srv = http.createServer(app).listen(0, async () => {
     r = await get('/go/2'); assert.equal(r.status, 302); assert(r.headers.get('location').startsWith('https://shopee.co.id/'), 'fallback search url');
     r = await get('/admin'); assert.equal(r.status, 401);
     r = await get('/admin', { headers: basic }); assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store');
-    const page = await r.text(); const csrf = /name="_csrf" value="([a-f0-9]+)"/.exec(await (await get('/admin/new', { headers: basic })).text())[1];
+    const newForm = await (await get('/admin/new', { headers: basic })).text();
+    assert(newForm.includes('name="store_name"') && newForm.includes('name="store_slug"'), 'admin can manage stores');
+    const csrf = /name="_csrf" value="([a-f0-9]+)"/.exec(newForm)[1];
     const post = (body) => get('/admin/save', { method: 'POST', headers: { ...basic, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
     const base_ = { _csrf: csrf, name: 'Tes', category: 'Uji', platform: 'shopee', price: '1000', search_url: 'https://shopee.co.id/search?keyword=x', active: '1' };
     r = await post({ ...base_, _csrf: 'salah' }); assert.equal(r.status, 403);
@@ -40,7 +49,7 @@ const srv = http.createServer(app).listen(0, async () => {
     r = await get('/go/' + np.id); assert.equal(r.headers.get('location'), 'https://shope.ee/abc123');
     await new Promise((s) => setTimeout(s, 100));
     assert(fs.readFileSync(path.join(process.env.DATA_DIR, 'clicks.jsonl'), 'utf8').includes('"aff":true'), 'click logged');
-    r = await get('/sitemap.xml'); assert((await r.text()).includes('market.example/p/'));
+    r = await get('/sitemap.xml'); h = await r.text(); assert(h.includes('market.example/p/') && h.includes('market.example/toko/fashion-street'), 'sitemap includes products and stores');
     r = await get('/robots.txt'); assert((await r.text()).includes('Disallow: /admin'));
     console.log('SEMUA TES LULUS');
   } catch (e) { console.error('GAGAL:', e); process.exitCode = 1; } finally { srv.close(); }

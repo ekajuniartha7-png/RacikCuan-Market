@@ -1,15 +1,19 @@
-# DeepArena Market
+# RacikCuan Market
 
-Web app katalog afiliasi Shopee & Tokopedia untuk `deeparena.ai`. Dibuat dengan Node.js 22 + Express, tanpa database eksternal, dan siap dijalankan di VPS, Docker, atau hosting yang mendukung Node.js.
+Marketplace afiliasi multi-seller untuk produk pilihan Shopee & Tokopedia. Dibuat dengan Node.js 22 + Express, tanpa database eksternal, dan siap dijalankan di VPS, Docker, atau hosting yang mendukung Node.js.
 
-## Fitur
+## Fitur marketplace
 
-- Katalog produk dengan pencarian, filter platform/kategori, dan pengurutan harga.
-- Halaman detail produk dengan schema.org Product.
-- Redirect `/go/:id` dengan pencatatan klik dan validasi domain tujuan.
-- Admin CRUD produk, statistik klik, ekspor CSV, proteksi CSRF, dan rate limit login.
+- Homepage modern dengan pencarian, kategori populer, statistik, dan toko unggulan.
+- Katalog produk dengan filter marketplace/kategori serta pengurutan harga.
+- Halaman detail produk, informasi toko, bukti permintaan, dan produk terkait.
+- Direktori toko dan halaman toko per seller.
+- Keranjang belanja persisten di browser menggunakan localStorage.
+- Checkout per produk melalui tautan afiliasi Shopee/Tokopedia.
+- API produk same-origin untuk mengisi keranjang.
+- Admin CRUD produk dan informasi toko, statistik klik, ekspor CSV, CSRF, dan rate limit login.
 - Email afiliasi `ekajuniartha7@gmail.com` pada footer dan halaman disclosure.
-- Security header, CSP nonce, HSTS untuk production, health check, dan graceful shutdown.
+- Security header, CSP nonce, HSTS production, health check, dan graceful shutdown.
 - Docker image non-root, read-only container, serta volume penyimpanan persisten.
 
 ## Menjalankan lokal
@@ -42,7 +46,7 @@ Health check:
 curl http://localhost:3000/healthz
 ```
 
-Respons sehat: `{"ok":true,"products":30,"uptime":...}`.
+Respons sehat: `{"ok":true,"products":30,"stores":8,"uptime":...}`.
 
 ## Konfigurasi environment
 
@@ -50,8 +54,8 @@ Respons sehat: `{"ok":true,"products":30,"uptime":...}`.
 | --- | --- |
 | `PORT` | Port host untuk Docker Compose. Container internal selalu memakai port `3000`. |
 | `BIND_ADDRESS` | Alamat bind port. Default `0.0.0.0`; gunakan `127.0.0.1` jika ada reverse proxy di host yang sama. |
-| `BASE_URL` | URL publik kanonis, mis. `https://market.deeparena.ai`. |
-| `SITE_NAME` | Nama situs. |
+| `BASE_URL` | URL publik kanonis, mis. `https://market.domainanda.com`. |
+| `SITE_NAME` | Nama situs. Default `RacikCuan Market`. |
 | `AFFILIATE_EMAIL` | Email kontak afiliasi. Default `ekajuniartha7@gmail.com`. |
 | `ADMIN_USER` | Username admin. |
 | `ADMIN_PASS` | Password admin, minimal 12 karakter. Password contoh dari `.env.example` ditolak di production. |
@@ -66,14 +70,14 @@ openssl rand -base64 32
 
 ## Deploy di VPS
 
-1. Arahkan DNS subdomain, misalnya `market.deeparena.ai`, ke IP VPS.
-2. Salin proyek ke VPS, lalu buat `.env` dari `.env.example`.
-3. Set `BASE_URL=https://market.deeparena.ai`, ganti password admin, dan biasanya set `BIND_ADDRESS=127.0.0.1`.
+1. Arahkan DNS subdomain, misalnya `market.domainanda.com`, ke IP VPS.
+2. Clone repository dan buat `.env` dari `.env.example`.
+3. Set `BASE_URL=https://market.domainanda.com`, ganti password admin, dan biasanya set `BIND_ADDRESS=127.0.0.1`.
 4. Jalankan `docker compose up -d --build`.
 5. Pasang reverse proxy HTTPS. Contoh Caddy:
 
 ```caddyfile
-market.deeparena.ai {
+market.domainanda.com {
     reverse_proxy 127.0.0.1:3000
 }
 ```
@@ -82,17 +86,21 @@ market.deeparena.ai {
 
 ## Data dan backup
 
-Docker Compose menyimpan data pada volume `deeparena-market-data`.
+Docker Compose menyimpan data pada volume `racikcuan-market-data`.
 
 ```bash
 # Backup
-docker run --rm -v deeparena-market-data:/data -v "$PWD":/backup alpine tar czf /backup/market-backup.tar.gz -C /data .
+docker run --rm -v racikcuan-market-data:/data -v "$PWD":/backup alpine tar czf /backup/market-backup.tar.gz -C /data .
 
 # Restore
-docker run --rm -v deeparena-market-data:/data -v "$PWD":/backup alpine sh -c "rm -rf /data/* && tar xzf /backup/market-backup.tar.gz -C /data"
+docker run --rm -v racikcuan-market-data:/data -v "$PWD":/backup alpine sh -c "rm -rf /data/* && tar xzf /backup/market-backup.tar.gz -C /data"
 ```
 
 Gunakan satu instance aplikasi karena penyimpanan menggunakan file JSON/JSONL, bukan database multi-server.
+
+## Keranjang dan checkout
+
+Keranjang disimpan di browser pengguna, bukan di server. Setiap produk memiliki tombol **Beli di Shopee/Tokopedia** yang mengarah ke `/go/:id`. Karena produk dapat berasal dari marketplace berbeda, checkout dilakukan per produk/per marketplace.
 
 ## Wajib sebelum live
 
@@ -101,7 +109,7 @@ Gunakan satu instance aplikasi karena penyimpanan menggunakan file JSON/JSONL, b
 3. Di `/admin`, isi **Link afiliasi** setiap produk dari dashboard afiliasi.
 4. Email afiliasi hanya kontak; email tidak otomatis menghasilkan tautan afiliasi.
 5. Tambahkan URL gambar produk yang milik Anda atau berlisensi.
-6. Periksa kembali harga, stok, dan komisi produk.
+6. Periksa kembali harga, stok, komisi, dan informasi toko.
 
 ## Tes
 
@@ -110,14 +118,15 @@ npm ci
 npm test
 ```
 
-Tes mencakup katalog, pencarian, XSS escaping, email afiliasi, CSP, validasi redirect, admin/CSRF, pencatatan klik, sitemap, robots, dan health check.
+Tes mencakup katalog, pencarian, XSS escaping, email afiliasi, CSP, direktori/halaman toko, API produk, keranjang, validasi redirect, admin/CSRF, pencatatan klik, sitemap, robots, dan health check.
 
 ## Struktur proyek
 
 ```text
 .
-├── data/products.json       # Data awal produk
-├── public/style.css         # Stylesheet
+├── data/products.json       # Data awal produk dan toko
+├── public/style.css         # Stylesheet marketplace
+├── public/app.js            # Logika keranjang client-side
 ├── test/smoke.js            # Smoke test
 ├── server.js                # Aplikasi Express
 ├── Dockerfile               # Image production non-root

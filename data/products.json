@@ -13,7 +13,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 1
+  "rank": 1,
+  "store_name": "Fashion Street",
+  "store_slug": "fashion-street",
+  "store_tagline": "Kurasi fashion, hijab, tas, dan aksesoris pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 2,
@@ -29,7 +33,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 2
+  "rank": 2,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 3,
@@ -45,7 +53,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 3
+  "rank": 3,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 4,
@@ -61,7 +73,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 4
+  "rank": 4,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 5,
@@ -77,7 +93,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 5
+  "rank": 5,
+  "store_name": "Fashion Street",
+  "store_slug": "fashion-street",
+  "store_tagline": "Kurasi fashion, hijab, tas, dan aksesoris pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 6,
@@ -93,7 +113,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 6
+  "rank": 6,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 7,
@@ -109,7 +133,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 7
+  "rank": 7,
+  "store_name": "Fashion Street",
+  "store_slug": "fashion-street",
+  "store_tagline": "Kurasi fashion, hijab, tas, dan aksesoris pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 8,
@@ -125,7 +153,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 8
+  "rank": 8,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 9,
@@ -141,7 +173,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 9
+  "rank": 9,
+  "store_name": "Gadget Zone",
+  "store_slug": "gadget-zone",
+  "store_tagline": "Kurasi gadget dan aksesori HP pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 10,
@@ -157,7 +193,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 10
+  "rank": 10,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 11,
@@ -173,7 +213,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 11
+  "rank": 11,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 12,
@@ -189,7 +233,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 12
+  "rank": 12,
+  "store_name": "Herbal & Food",
+  "store_slug": "herbal-food",
+  "store_tagline": "Kurasi makanan dan minuman herbal.",
+  "store_location": "Indonesia"
  },
  {
   "id": 13,
@@ -205,7 +253,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 13
+  "rank": 13,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 14,
@@ -221,7 +273,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 14
+  "rank": 14,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 15,
@@ -237,7 +293,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 15
+  "rank": 15,
+  "store_name": "Beauty Pilihan",
+  "store_slug": "beauty-pilihan",
+  "store_tagline": "Kurasi makeup, skincare, dan parfum pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 16,
@@ -253,7 +313,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 16
+  "rank": 16,
+  "store_name": "Fashion Street",
+  "store_slug": "fashion-street",
+  "store_tagline": "Kurasi fashion, hijab, tas, dan aksesoris pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 17,
@@ -269,7 +333,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 17
+  "rank": 17,
+  "store_name": "Home Living",
+  "store_slug": "home-living",
+  "store_tagline": "Kurasi perlengkapan rumah dan dapur.",
+  "store_location": "Indonesia"
  },
  {
   "id": 18,
@@ -285,7 +353,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 18
+  "rank": 18,
+  "store_name": "Body Care",
+  "store_slug": "body-care",
+  "store_tagline": "Kurasi perawatan tubuh pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 19,
@@ -301,7 +373,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 19
+  "rank": 19,
+  "store_name": "Fashion Street",
+  "store_slug": "fashion-street",
+  "store_tagline": "Kurasi fashion, hijab, tas, dan aksesoris pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 20,
@@ -317,7 +393,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 20
+  "rank": 20,
+  "store_name": "Home Living",
+  "store_slug": "home-living",
+  "store_tagline": "Kurasi perlengkapan rumah dan dapur.",
+  "store_location": "Indonesia"
  },
  {
   "id": 21,
@@ -333,7 +413,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 21
+  "rank": 21,
+  "store_name": "Fashion Street",
+  "store_slug": "fashion-street",
+  "store_tagline": "Kurasi fashion, hijab, tas, dan aksesoris pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 22,
@@ -349,7 +433,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 22
+  "rank": 22,
+  "store_name": "Home Living",
+  "store_slug": "home-living",
+  "store_tagline": "Kurasi perlengkapan rumah dan dapur.",
+  "store_location": "Indonesia"
  },
  {
   "id": 23,
@@ -365,7 +453,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 23
+  "rank": 23,
+  "store_name": "Body Care",
+  "store_slug": "body-care",
+  "store_tagline": "Kurasi perawatan tubuh pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 24,
@@ -381,7 +473,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 24
+  "rank": 24,
+  "store_name": "Gadget Zone",
+  "store_slug": "gadget-zone",
+  "store_tagline": "Kurasi gadget dan aksesori HP pilihan.",
+  "store_location": "Indonesia"
  },
  {
   "id": 25,
@@ -397,7 +493,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 25
+  "rank": 25,
+  "store_name": "Home Living",
+  "store_slug": "home-living",
+  "store_tagline": "Kurasi perlengkapan rumah dan dapur.",
+  "store_location": "Indonesia"
  },
  {
   "id": 26,
@@ -413,7 +513,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 26
+  "rank": 26,
+  "store_name": "Health & Sport",
+  "store_slug": "health-sport",
+  "store_tagline": "Kurasi kesehatan dan olahraga.",
+  "store_location": "Indonesia"
  },
  {
   "id": 27,
@@ -429,7 +533,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 27
+  "rank": 27,
+  "store_name": "Health & Sport",
+  "store_slug": "health-sport",
+  "store_tagline": "Kurasi kesehatan dan olahraga.",
+  "store_location": "Indonesia"
  },
  {
   "id": 28,
@@ -445,7 +553,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 28
+  "rank": 28,
+  "store_name": "Pet & Hobby",
+  "store_slug": "pet-hobby",
+  "store_tagline": "Kurasi kebutuhan hewan dan hobi.",
+  "store_location": "Indonesia"
  },
  {
   "id": 29,
@@ -461,7 +573,11 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 29
+  "rank": 29,
+  "store_name": "Pet & Hobby",
+  "store_slug": "pet-hobby",
+  "store_tagline": "Kurasi kebutuhan hewan dan hobi.",
+  "store_location": "Indonesia"
  },
  {
   "id": 30,
@@ -477,6 +593,10 @@
   "affiliate_url": "",
   "image_url": "",
   "active": true,
-  "rank": 30
+  "rank": 30,
+  "store_name": "Home Living",
+  "store_slug": "home-living",
+  "store_tagline": "Kurasi perlengkapan rumah dan dapur.",
+  "store_location": "Indonesia"
  }
 ]
